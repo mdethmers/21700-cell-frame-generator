@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>21700 Cell Frame Generator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101515;
+      color: #e8eeee;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; min-width: 320px; }
+
+    header {
+      padding: 28px clamp(20px, 5vw, 72px) 24px;
+      border-bottom: 1px solid #293333;
+      background: #151d1d;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #78d6b3;
+      font-size: 0.75rem;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.4rem); letter-spacing: -0.035em; }
+    header p { max-width: 760px; margin: 10px 0 0; color: #afbfbd; line-height: 1.55; }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+      gap: 22px;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px clamp(16px, 3vw, 40px) 40px;
+    }
+
+    .panel {
+      border: 1px solid #2b3938;
+      border-radius: 12px;
+      background: #172020;
+      box-shadow: 0 10px 34px #00000018;
+    }
+
+    .controls { padding: 20px; }
+    h2 { margin: 0 0 17px; font-size: 1.05rem; }
+    fieldset { margin: 0 0 18px; padding: 0; border: 0; }
+    legend { margin-bottom: 11px; color: #78d6b3; font-size: 0.78rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; min-width: 0; color: #cad5d3; font-size: 0.82rem; }
+    input, select {
+      display: block;
+      width: 100%;
+      height: 40px;
+      margin-top: 6px;
+      padding: 0 10px;
+      border: 1px solid #394947;
+      border-radius: 7px;
+      background: #101717;
+      color: #f2f7f6;
+      font: inherit;
+      font-size: 0.92rem;
+    }
+
+    input:focus, select:focus { outline: 2px solid #52bd98; outline-offset: 1px; }
+    .hint { margin: 6px 0 0; color: #8fa19f; font-size: 0.74rem; line-height: 1.4; }
+    .full { grid-column: 1 / -1; }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      min-height: 43px;
+      border: 0;
+      border-radius: 8px;
+      background: #54c39c;
+      color: #0b211a;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    button.secondary { border: 1px solid #40524f; background: #202c2b; color: #e3eeeb; }
+    #downloadFitTest { width: 100%; margin-top: 10px; }
+    button:hover { filter: brightness(1.08); }
+    button:focus-visible { outline: 2px solid #f1fff8; outline-offset: 2px; }
+    .notice { min-height: 1.4em; margin: 11px 0 0; color: #ffcc88; font-size: 0.8rem; line-height: 1.4; }
+
+    .right { display: grid; grid-template-rows: minmax(340px, 1fr) auto; gap: 18px; min-width: 0; }
+    .preview-panel { display: flex; min-height: 340px; flex-direction: column; padding: 17px; }
+    .panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .panel-heading h2 { margin-bottom: 12px; }
+    .panel-heading span { color: #9fb0ad; font-size: 0.78rem; }
+    .panel-heading label { display: flex; align-items: center; gap: 8px; color: #9fb0ad; font-size: 0.78rem; }
+    .panel-heading select { width: auto; min-width: 115px; height: 32px; margin: 0; font-size: 0.82rem; }
+    .canvas-wrap { display: grid; flex: 1; min-height: 260px; place-items: center; overflow: hidden; border: 1px solid #2a3736; border-radius: 8px; background-color: #111818; background-image: radial-gradient(#34423f 0.8px, transparent 0.8px); background-size: 18px 18px; }
+    svg { display: block; width: 100%; height: 100%; min-height: 260px; }
+    .dimensions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; color: #b7c5c2; font-size: 0.8rem; }
+    .dimensions strong { color: #edf4f2; font-weight: 650; }
+    .summary { padding: 18px 20px; }
+    .summary h2 { margin-bottom: 10px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .metric { padding: 11px; border-radius: 8px; background: #202b2a; }
+    .metric span { display: block; color: #9eafac; font-size: 0.74rem; }
+    .metric strong { display: block; margin-top: 4px; font-size: 0.95rem; }
+    .footnote { margin: 13px 0 0; color: #96a7a4; font-size: 0.76rem; line-height: 1.5; }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      .right { grid-template-rows: minmax(340px, 440px) auto; }
+    }
+
+    @media (max-width: 480px) {
+      .controls { padding: 16px; }
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .panel-heading { align-items: flex-start; flex-direction: column; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Battery pack tooling</p>
+    <h1>21700 Cell Frame Generator</h1>
+    <p>Set your cell dimensions and print tolerances, preview a compact or rectangular staggered honeycomb or a straight-row holder in 2D or isometric 3D, then export a 3D-printable STL. Dimensions are in millimeters.</p>
+  </header>
+
+  <main>
+    <section class="panel controls" aria-labelledby="design-title">
+      <h2 id="design-title">Frame design</h2>
+      <form id="controls">
+        <fieldset>
+          <legend>Cells and layout</legend>
+          <div class="fields">
+            <label class="full">Frame layout
+              <select id="layout">
+                <option value="straight" selected>Straight rows / square</option>
+                <option value="honeycomb">Compact diagonal / honeycomb</option>
+              </select>
+            </label>
+            <label class="full">Honeycomb perimeter
+              <select id="perimeter">
+                <option value="natural" selected>Natural staggered outline</option>
+                <option value="filled">Straight, filled rectangle sides</option>
+              </select>
+            </label>
+            <label class="full">Honeycomb packing
+              <select id="arrangement">
+                <option value="grid" selected>Follow entered columns and rows</option>
+                <option value="compact">Compact square-like pack</option>
+              </select>
+            </label>
+            <label>Cell width / diameter (mm)
+              <input id="cellWidth" type="number" min="5" max="60" step="0.1" value="21">
+            </label>
+            <label>Cell height / length (mm)
+              <input id="cellHeight" type="number" min="20" max="200" step="0.1" value="70">
+            </label>
+            <label>Columns
+              <input id="columns" type="number" min="1" max="30" step="1" value="5">
+            </label>
+            <label>Rows
+              <input id="rows" type="number" min="1" max="30" step="1" value="4">
+            </label>
+          </div>
+          <p class="hint" id="layoutHint">Cell height is for reference and fit checking; diagonal mode follows the entered columns and rows by default.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Fit and frame</legend>
+          <div class="fields">
+            <label>Radial cell clearance (mm)
+              <input id="clearance" type="number" min="0" max="2" step="0.05" value="0.25">
+            </label>
+            <label>Web thickness (mm)
+              <input id="wall" type="number" min="0.8" max="8" step="0.1" value="1.6">
+            </label>
+            <label>Outer corner radius (mm)
+              <input id="cornerRadius" type="number" min="0" max="10" step="0.1" value="0">
+            </label>
+            <label>Cell-to-wall margin (mm)
+              <input id="edgeMargin" type="number" min="0.2" max="20" step="0.1" value="1.6">
+            </label>
+            <label class="full">Frame depth (mm)
+              <input id="depth" type="number" min="1" max="70" step="0.1" value="8">
+            </label>
+          </div>
+          <p class="hint">Web thickness is the material between neighboring cell openings. Clearance is added to the cell radius. Cell-to-wall margin sets the material from outer openings to the straight perimeter; corner rounding applies to exposed outer corners.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>3D print settings</legend>
+          <div class="fields">
+            <label>Nozzle diameter (mm)
+              <input id="nozzle" type="number" min="0.2" max="1.2" step="0.05" value="0.4">
+            </label>
+            <label>Layer height (mm)
+              <input id="layer" type="number" min="0.08" max="0.6" step="0.02" value="0.2">
+            </label>
+            <label class="full">Material
+              <select id="material">
+                <option> PETG</option>
+                <option>PLA</option>
+                <option>ABS / ASA</option>
+                <option>Nylon</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cell fit test</legend>
+          <div class="fields">
+            <label class="full">Number of openings
+              <select id="testPieces">
+                <option value="1">1 opening</option>
+                <option value="2">2 openings</option>
+                <option value="3">3 openings</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint">Download a short test coupon using the current opening size, web thickness, layout, and frame depth.</p>
+          <button type="button" class="secondary full" id="downloadFitTest">Download fit test STL</button>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" id="downloadStl">Download STL</button>
+          <button type="button" class="secondary" id="downloadSettings">Print settings JSON</button>
+        </div>
+        <p id="notice" class="notice" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="right">
+      <div class="panel preview-panel">
+        <div class="panel-heading">
+          <h2>Frame preview</h2>
+          <span id="preview-count"></span>
+          <label>View
+            <select id="viewMode" aria-label="Preview view">
+              <option value="top">Top / 2D</option>
+              <option value="3d">Isometric / 3D</option>
+            </select>
+          </label>
+        </div>
+        <div class="canvas-wrap">
+          <svg id="preview" viewBox="0 0 800 520" role="img" aria-label="Cell holder preview in the selected 2D or 3D view"></svg>
+        </div>
+        <div class="dimensions" id="dimensions"></div>
+      </div>
+      <div class="panel summary">
+        <h2>Print estimate</h2>
+        <div class="summary-grid">
+          <div class="metric"><span>Approx. outer size</span><strong id="outerSize">-</strong></div>
+          <div class="metric"><span>Estimated layers</span><strong id="layerCount">-</strong></div>
+          <div class="metric"><span>Web / nozzle</span><strong id="wallRatio">-</strong></div>
+        </div>
+        <p class="footnote">This STL is a single-depth cell holder, not a complete battery enclosure. Confirm fit with a test print and use a battery-appropriate material and design; this tool does not design electrical connections or certify pack safety. Nozzle, layer height, and material are exported as slicer recommendations and do not alter STL geometry.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const segmentCount = 48;
+    const axialNeighbors = [
+      [1, 0], [0, 1], [-1, 1],
+      [-1, 0], [0, -1], [1, -1]
+    ];
+
+    const controls = ["layout", "perimeter", "arrangement", "cellWidth", "cellHeight", "columns", "rows", "clearance", "wall", "cornerRadius", "edgeMargin", "depth", "nozzle", "layer", "material"];
+    const byId = (id) => document.getElementById(id);
+    const number = (id) => Number(byId(id).value);
+    let currentDesign;
+
+    function readDesign() {
+      const design = {
+        cellWidth: number("cellWidth"),
+        cellHeight: number("cellHeight"),
+        layout: byId("layout").value,
+        perimeter: byId("perimeter").value,
+        arrangement: byId("arrangement").value,
+        columns: number("columns"),
+        rows: number("rows"),
+        clearance: number("clearance"),
+        wall: number("wall"),
+        cornerRadius: number("cornerRadius"),
+        edgeMargin: number("edgeMargin"),
+        depth: number("depth"),
+        nozzle: number("nozzle"),
+        layer: number("layer"),
+        material: byId("material").value.trim()
+      };
+
+      for (const id of controls) {
+        const element = byId(id);
+        if (element instanceof HTMLInputElement) {
+          const value = Number(element.value);
+          if (!Number.isFinite(value) || value < Number(element.min) || value > Number(element.max)) {
+            throw new Error("Check the value for " + element.labels[0].textContent.trim() + ".");
+          }
+        }
+      }
+
+      if (design.layer > design.nozzle * 0.8) {
+        throw new Error("Layer height should be no more than 80% of the nozzle diameter.");
+      }
+      if (design.wall < design.nozzle) {
+        throw new Error("Web thickness should be at least one nozzle diameter for reliable printing.");
+      }
+      const apothem = design.cellWidth / 2 + design.clearance + design.wall / 2;
+      if (design.cornerRadius > apothem * 0.4) {
+        throw new Error("Corner radius must be no more than 40% of the frame apothem.");
+      }
+      return design;
+    }
+
+    function cellsFor(design) {
+      const cells = [];
+      if (design.layout === "straight") {
+        for (let row = 0; row < design.rows; row++) {
+          for (let column = 0; column < design.columns; column++) {
+            cells.push({
+              q: column,
+              r: row,
+              column,
+              row,
+              x: design.pitch * column,
+              y: design.pitch * row
+            });
+          }
+        }
+        return cells;
+      }
+
+      if (design.arrangement === "grid") {
+        for (let row = 0; row < design.rows; row++) {
+          const firstQ = Math.round(-((design.columns - 1) / 2 + row / 2));
+          for (let column = 0; column < design.columns; column++) {
+            const q = firstQ + column;
+            cells.push({
+              q,
+              r: row,
+              column,
+              row,
+              x: design.pitch * (q + row / 2),
+              y: design.pitch * Math.sqrt(3) / 2 * row
+            });
+          }
+        }
+        const minX = Math.min(...cells.map((cell) => cell.x));
+        const maxX = Math.max(...cells.map((cell) => cell.x));
+        const minY = Math.min(...cells.map((cell) => cell.y));
+        const maxY = Math.max(...cells.map((cell) => cell.y));
+        const centerX = (minX + maxX) / 2;
+        const centerY = (minY + maxY) / 2;
+        for (const cell of cells) {
+          cell.x -= centerX;
+          cell.y -= centerY;
+        }
+        return cells;
+      }
+
+      const count = design.columns * design.rows;
+      let bestCells = [];
+      let bestSquareSide = Infinity;
+      let bestAspectDifference = Infinity;
+      for (let rowCount = 1; rowCount <= count; rowCount++) {
+        const rowCounts = Array(rowCount).fill(Math.floor(count / rowCount));
+        const remainder = count % rowCount;
+        for (let i = 0; i < remainder; i++) {
+          rowCounts[Math.floor((i + 0.5) * rowCount / remainder)]++;
+        }
+
+        const candidate = [];
+        for (let row = 0; row < rowCount; row++) {
+          const rowLength = rowCounts[row];
+          const firstQ = Math.round(-((rowLength - 1) / 2 + row / 2));
+          for (let column = 0; column < rowLength; column++) {
+            const q = firstQ + column;
+            candidate.push({
+              q,
+              r: row,
+              column,
+              row,
+              x: design.pitch * (q + row / 2),
+              y: design.pitch * Math.sqrt(3) / 2 * row
+            });
+          }
+        }
+        const xValues = candidate.map((cell) => cell.x);
+        const yValues = candidate.map((cell) => cell.y);
+        const width = Math.max(...xValues) - Math.min(...xValues) + 2 * design.apothem;
+        const height = Math.max(...yValues) - Math.min(...yValues) + 2 * design.radius;
+        const squareSide = Math.max(width, height);
+        const aspectDifference = Math.abs(width - height);
+        if (squareSide < bestSquareSide - 1e-8 ||
+          (Math.abs(squareSide - bestSquareSide) <= 1e-8 && aspectDifference < bestAspectDifference)) {
+          bestCells = candidate;
+          bestSquareSide = squareSide;
+          bestAspectDifference = aspectDifference;
+        }
+      }
+
+      const minX = Math.min(...bestCells.map((cell) => cell.x));
+      const maxX = Math.max(...bestCells.map((cell) => cell.x));
+      const minY = Math.min(...bestCells.map((cell) => cell.y));
+      const maxY = Math.max(...bestCells.map((cell) => cell.y));
+      const centerX = (minX + maxX) / 2;
+      const centerY = (minY + maxY) / 2;
+      for (const cell of bestCells) cell.x -= centerX;
+      for (const cell of bestCells) cell.y -= centerY;
+      return bestCells;
+    }
+
+    function prepareDesign() {
+      const design = readDesign();
+      design.holeRadius = design.cellWidth / 2 + design.clearance;
+      design.apothem = design.holeRadius + design.wall / 2;
+      design.radius = design.apothem / Math.cos(Math.PI / 6);
+      design.pitch = design.layout === "straight"
+        ? 2 * design.apothem
+        : Math.sqrt(3) * design.radius;
+      design.cells = cellsFor(design);
+      if (design.layout === "straight") {
+        design.minX = -design.apothem;
+        design.maxX = (design.columns - 1) * design.pitch + design.apothem;
+        design.minY = -design.apothem;
+        design.maxY = (design.rows - 1) * design.pitch + design.apothem;
+      } else {
+        const xCenters = design.cells.map((cell) => cell.x);
+        const yCenters = design.cells.map((cell) => cell.y);
+        const naturalBounds = {
+          minX: Math.min(...xCenters) - design.apothem,
+          maxX: Math.max(...xCenters) + design.apothem,
+          minY: Math.min(...yCenters) - design.radius,
+          maxY: Math.max(...yCenters) + design.radius
+        };
+        if (design.perimeter === "filled") {
+          const margin = design.holeRadius + design.edgeMargin;
+          design.minX = Math.min(...xCenters) - margin;
+          design.maxX = Math.max(...xCenters) + margin;
+          design.minY = Math.min(...yCenters) - margin;
+          design.maxY = Math.max(...yCenters) + margin;
+          design.framePolygon = roundedFramePolygon(design);
+          for (const cell of design.cells) cell.outerPolygon = voronoiCellPolygon(cell, design);
+        } else {
+          Object.assign(design, naturalBounds);
+        }
+      }
+      design.width = design.maxX - design.minX;
+      design.height = design.maxY - design.minY;
+      return design;
+    }
+
+    function render() {
+      const notice = byId("notice");
+      try {
+        const design = prepareDesign();
+        currentDesign = design;
+        notice.textContent = design.wall / design.nozzle < 1.5 ||
+          (design.layout === "honeycomb" && design.perimeter === "filled" && design.edgeMargin / design.nozzle < 1.5)
+          ? "Warning: web thickness or cell-to-wall margin is under 1.5 nozzle widths; printing may be fragile."
+          : "";
+        byId("preview-count").textContent = design.cells.length + " cells · " +
+          (design.layout === "straight"
+            ? "straight square grid"
+            : design.arrangement === "grid"
+              ? "staggered honeycomb · " + design.columns + " × " + design.rows +
+                (design.perimeter === "filled" ? " · filled rectangle" : "")
+              : "compact staggered honeycomb · " + new Set(design.cells.map((cell) => cell.r)).size + " rows" +
+                (design.perimeter === "filled" ? " · filled rectangle" : ""));
+        byId("layoutHint").textContent = design.layout === "straight"
+          ? "Cell height is for reference and fit checking; straight mode preserves the selected row and column counts."
+          : design.perimeter === "filled"
+            ? design.arrangement === "grid"
+              ? "Diagonal mode preserves the entered Columns × Rows and fills the staggered grid to straight rectangular sides with the selected cell-to-wall margin."
+              : "Compact diagonal mode repacks the same total cell count, then fills its perimeter to straight rectangular sides with the selected cell-to-wall margin."
+            : design.arrangement === "grid"
+              ? "Diagonal mode preserves the entered Columns × Rows with a natural staggered cell outline."
+              : "Compact diagonal mode repacks Columns × Rows total cells into a square-like staggered layout.";
+        byId("perimeter").disabled = design.layout !== "honeycomb";
+        byId("arrangement").disabled = design.layout !== "honeycomb";
+        byId("edgeMargin").disabled = design.layout !== "honeycomb" || design.perimeter !== "filled";
+        byId("dimensions").innerHTML =
+          "<span><strong>Cell:</strong> " + design.cellWidth.toFixed(1) + " dia. x " + design.cellHeight.toFixed(1) + " mm long</span>" +
+          "<span><strong>Holder depth:</strong> " + design.depth.toFixed(1) + " mm</span>" +
+          "<span><strong>Openings:</strong> " + (design.cellWidth + 2 * design.clearance).toFixed(2) + " mm</span>" +
+          (design.layout === "honeycomb" && design.perimeter === "filled"
+            ? "<span><strong>Cell-to-wall margin:</strong> " + design.edgeMargin.toFixed(1) + " mm</span>"
+            : "");
+        byId("outerSize").textContent = design.width.toFixed(1) + " x " + design.height.toFixed(1) + " mm";
+        byId("layerCount").textContent = Math.ceil(design.depth / design.layer).toLocaleString();
+        byId("wallRatio").textContent = (design.wall / design.nozzle).toFixed(1) + "x";
+        drawPreview(design);
+      } catch (error) {
+        currentDesign = null;
+        byId("preview-count").textContent = "Preview unavailable";
+        byId("preview").innerHTML = "";
+        byId("dimensions").innerHTML = "";
+        byId("outerSize").textContent = "-";
+        byId("layerCount").textContent = "-";
+        byId("wallRatio").textContent = "-";
+        notice.textContent = error.message;
+      }
+    }
+
+    function drawPreview(design) {
+      if (byId("viewMode").value === "3d") {
+        draw3DPreview(design);
+        return;
+      }
+      const svg = byId("preview");
+      const margin = 44;
+      const scale = Math.min((800 - 2 * margin) / design.width, (520 - 2 * margin) / design.height);
+      const offsetX = (800 - design.width * scale) / 2 - design.minX * scale;
+      const offsetY = (520 - design.height * scale) / 2 + design.maxY * scale;
+      const parts = [];
+      const present = new Set(design.cells.map((cell) => cell.q + "," + cell.r));
+
+      for (const cell of design.cells) {
+        const x = offsetX + cell.x * scale;
+        const y = offsetY - cell.y * scale;
+        const outline = [];
+        const angles = cellAngles(cell, segmentCount);
+        for (const angle of angles) {
+          const radial = outerRadius(design, cell, angle, present);
+          outline.push((x + radial * scale * Math.cos(angle)).toFixed(2) + "," +
+            (y - radial * scale * Math.sin(angle)).toFixed(2));
+        }
+        parts.push('<polygon points="' + outline.join(" ") + '" fill="#1d3932" stroke="#61c9a0" stroke-width="1.6"/>');
+        parts.push('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' +
+          (design.holeRadius * scale).toFixed(2) + '" fill="#111818" stroke="#a9dbc9" stroke-width="1.2"/>');
+      }
+      svg.innerHTML = parts.join("");
+    }
+
+    function cellAngles(cell, baseCount) {
+      const angles = [];
+      for (let i = 0; i < baseCount; i++) angles.push(2 * Math.PI * i / baseCount);
+      if (cell.outerPolygon) {
+        for (const point of cell.outerPolygon) {
+          let angle = Math.atan2(point[1], point[0]);
+          if (angle < 0) angle += 2 * Math.PI;
+          angles.push(angle);
+        }
+      }
+      angles.sort((a, b) => a - b);
+      return angles.filter((angle, index) => index === 0 || angle - angles[index - 1] > 1e-8);
+    }
+
+    function neighborDirections(design) {
+      return design.layout === "straight"
+        ? [[1, 0], [0, 1], [-1, 0], [0, -1]]
+        : axialNeighbors;
+    }
+
+    function outerRadius(design, cell, angle, present) {
+      if (design.layout === "honeycomb" && cell.outerPolygon) {
+        return radialPolygonIntersection(cell.outerPolygon, angle);
+      }
+      if (design.layout === "straight") {
+        const faceIndex = ((Math.round(angle / (Math.PI / 2)) % 4) + 4) % 4;
+        const faceAngle = faceIndex * Math.PI / 2;
+        const radial = design.apothem / Math.cos(angle - faceAngle);
+        const cornerAngle = Math.round((angle - Math.PI / 4) / (Math.PI / 2)) * (Math.PI / 2) + Math.PI / 4;
+        const cornerIndex = ((Math.round((cornerAngle - Math.PI / 4) / (Math.PI / 2)) % 4) + 4) % 4;
+        const signs = [[1, 1], [-1, 1], [-1, -1], [1, -1]][cornerIndex];
+        const externalCorner =
+          (signs[0] > 0 ? cell.column === design.columns - 1 : cell.column === 0) &&
+          (signs[1] > 0 ? cell.row === design.rows - 1 : cell.row === 0);
+        if (!externalCorner || design.cornerRadius === 0) return radial;
+        return roundedCornerIntersection(angle, design.apothem, design.cornerRadius, signs[0], signs[1], radial);
+      }
+
+      const faceIndex = ((Math.round(angle / (Math.PI / 3)) % 6) + 6) % 6;
+      const faceAngle = faceIndex * Math.PI / 3;
+      const radial = design.apothem / Math.cos(angle - faceAngle);
+      if (design.cornerRadius === 0) return radial;
+
+      const vertexIndex = ((Math.round((angle - Math.PI / 6) / (Math.PI / 3)) % 6) + 6) % 6;
+      const vertexAngle = Math.PI / 6 + vertexIndex * Math.PI / 3;
+      const directions = neighborDirections(design);
+      const previous = directions[vertexIndex];
+      const next = directions[(vertexIndex + 1) % 6];
+      const hasPrevious = present.has((cell.q + previous[0]) + "," + (cell.r + previous[1]));
+      const hasNext = present.has((cell.q + next[0]) + "," + (cell.r + next[1]));
+      if (hasPrevious || hasNext) return radial;
+      const vertexRadius = design.apothem / Math.cos(Math.PI / 6);
+      const centerRadius = vertexRadius - design.cornerRadius / Math.sin(Math.PI / 3);
+      const angularDifference = Math.atan2(Math.sin(angle - vertexAngle), Math.cos(angle - vertexAngle));
+      const tangentAngle = Math.asin(design.cornerRadius / centerRadius);
+      if (Math.abs(angularDifference) > tangentAngle) return radial;
+      const centerX = centerRadius * Math.cos(vertexAngle);
+      const centerY = centerRadius * Math.sin(vertexAngle);
+      const projection = centerX * Math.cos(angle) + centerY * Math.sin(angle);
+      const discriminant = projection * projection - (centerRadius * centerRadius - design.cornerRadius * design.cornerRadius);
+      return discriminant >= 0 ? projection + Math.sqrt(discriminant) : radial;
+    }
+
+    function roundedFramePolygon(design) {
+      const { minX, maxX, minY, maxY, cornerRadius } = design;
+      if (cornerRadius === 0) return [[minX, minY], [maxX, minY], [maxX, maxY], [minX, maxY]];
+      const corners = [
+        { x: maxX - cornerRadius, y: minY + cornerRadius, start: -Math.PI / 2 },
+        { x: maxX - cornerRadius, y: maxY - cornerRadius, start: 0 },
+        { x: minX + cornerRadius, y: maxY - cornerRadius, start: Math.PI / 2 },
+        { x: minX + cornerRadius, y: minY + cornerRadius, start: Math.PI }
+      ];
+      const points = [];
+      for (const corner of corners) {
+        for (let step = 0; step <= 8; step++) {
+          const angle = corner.start + step * Math.PI / 16;
+          points.push([
+            corner.x + cornerRadius * Math.cos(angle),
+            corner.y + cornerRadius * Math.sin(angle)
+          ]);
+        }
+      }
+      return points;
+    }
+
+    function voronoiCellPolygon(cell, design) {
+      let polygon = design.framePolygon.map((point) => [point[0] - cell.x, point[1] - cell.y]);
+      for (const other of design.cells) {
+        if (other === cell) continue;
+        const dx = other.x - cell.x;
+        const dy = other.y - cell.y;
+        const limit = (dx * dx + dy * dy) / 2;
+        const clipped = [];
+        for (let i = 0; i < polygon.length; i++) {
+          const a = polygon[i];
+          const b = polygon[(i + 1) % polygon.length];
+          const valueA = dx * a[0] + dy * a[1] - limit;
+          const valueB = dx * b[0] + dy * b[1] - limit;
+          const insideA = valueA <= 1e-8;
+          const insideB = valueB <= 1e-8;
+          if (insideA) clipped.push(a);
+          if (insideA !== insideB) {
+            const fraction = valueA / (valueA - valueB);
+            clipped.push([
+              a[0] + fraction * (b[0] - a[0]),
+              a[1] + fraction * (b[1] - a[1])
+            ]);
+          }
+        }
+        polygon = clipped;
+      }
+      return polygon;
+    }
+
+    function radialPolygonIntersection(polygon, angle) {
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      let nearest = Infinity;
+      for (let i = 0; i < polygon.length; i++) {
+        const a = polygon[i];
+        const b = polygon[(i + 1) % polygon.length];
+        const edgeX = b[0] - a[0];
+        const edgeY = b[1] - a[1];
+        const denominator = dx * edgeY - dy * edgeX;
+        if (Math.abs(denominator) < 1e-10) continue;
+        const distance = (a[0] * edgeY - a[1] * edgeX) / denominator;
+        const fraction = (a[0] * dy - a[1] * dx) / denominator;
+        if (distance > 0 && fraction >= -1e-8 && fraction <= 1 + 1e-8) {
+          nearest = Math.min(nearest, distance);
+        }
+      }
+      return Number.isFinite(nearest) ? nearest : 0;
+    }
+
+    function isFrameBoundarySegment(design, a, b) {
+      const x = (a[0] + b[0]) / 2;
+      const y = (a[1] + b[1]) / 2;
+      const tolerance = 0.15;
+      for (let i = 0; i < design.framePolygon.length; i++) {
+        const start = design.framePolygon[i];
+        const end = design.framePolygon[(i + 1) % design.framePolygon.length];
+        const dx = end[0] - start[0];
+        const dy = end[1] - start[1];
+        const lengthSquared = dx * dx + dy * dy;
+        const fraction = Math.max(0, Math.min(1, ((x - start[0]) * dx + (y - start[1]) * dy) / lengthSquared));
+        if (Math.hypot(x - (start[0] + fraction * dx), y - (start[1] + fraction * dy)) <= tolerance) return true;
+      }
+      return false;
+    }
+
+    function hasOuterWall(design, cell, outA, outB, angle, present, directions) {
+      if (cell.outerPolygon) return isFrameBoundarySegment(design, outA, outB);
+      const faceAngleStep = design.layout === "straight" ? Math.PI / 2 : Math.PI / 3;
+      const faceIndex = ((Math.round(angle / faceAngleStep) % directions.length) + directions.length) % directions.length;
+      const neighbor = directions[faceIndex];
+      return !present.has((cell.q + neighbor[0]) + "," + (cell.r + neighbor[1]));
+    }
+
+    function draw3DPreview(design) {
+      const svg = byId("preview");
+      const yaw = Math.PI / 4;
+      const tilt = Math.PI / 6;
+      const cosYaw = Math.cos(yaw);
+      const sinYaw = Math.sin(yaw);
+      const cosTilt = Math.cos(tilt);
+      const sinTilt = Math.sin(tilt);
+      const count = design.cells.length;
+      const segments = count > 200 ? 12 : 24;
+      const present = new Set(design.cells.map((cell) => cell.q + "," + cell.r));
+      const directions = neighborDirections(design);
+      const wallFaces = [];
+      const topFaces = [];
+      const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+
+      function project(x, y, z) {
+        const across = x * cosYaw - y * sinYaw;
+        const depthAxis = x * sinYaw + y * cosYaw;
+        const point = {
+          x: across,
+          y: depthAxis * sinTilt - z * cosTilt,
+          depth: depthAxis * cosTilt + z * sinTilt
+        };
+        bounds.minX = Math.min(bounds.minX, point.x);
+        bounds.maxX = Math.max(bounds.maxX, point.x);
+        bounds.minY = Math.min(bounds.minY, point.y);
+        bounds.maxY = Math.max(bounds.maxY, point.y);
+        return point;
+      }
+
+      for (const cell of design.cells) {
+        const outerTop = [];
+        const innerTop = [];
+        const outerBottom = [];
+        const innerBottom = [];
+        const angles = cellAngles(cell, segments);
+        for (let i = 0; i < angles.length; i++) {
+          const angle = angles[i];
+          const radius = outerRadius(design, cell, angle, present);
+          const x = cell.x + radius * Math.cos(angle);
+          const y = cell.y + radius * Math.sin(angle);
+          const holeX = cell.x + design.holeRadius * Math.cos(angle);
+          const holeY = cell.y + design.holeRadius * Math.sin(angle);
+          outerTop.push(project(x, y, design.depth));
+          outerBottom.push(project(x, y, 0));
+          innerTop.push(project(holeX, holeY, design.depth));
+          innerBottom.push(project(holeX, holeY, 0));
+        }
+
+        for (let i = 0; i < angles.length; i++) {
+          const next = (i + 1) % angles.length;
+          const startAngle = angles[i];
+          const endAngle = angles[next] + (next === 0 ? 2 * Math.PI : 0);
+          const angle = (startAngle + endAngle) / 2;
+          const startRadius = outerRadius(design, cell, startAngle, present);
+          const endRadius = outerRadius(design, cell, endAngle, present);
+          const outA = [
+            cell.x + startRadius * Math.cos(startAngle),
+            cell.y + startRadius * Math.sin(startAngle)
+          ];
+          const outB = [
+            cell.x + endRadius * Math.cos(endAngle),
+            cell.y + endRadius * Math.sin(endAngle)
+          ];
+          if (hasOuterWall(design, cell, outA, outB, angle, present, directions)) {
+            const points = [outerBottom[i], outerBottom[next], outerTop[next], outerTop[i]];
+            wallFaces.push({ points, fill: "#24483f", depth: points.reduce((sum, point) => sum + point.depth, 0) / points.length });
+          }
+          const holeWall = [innerBottom[i], innerBottom[next], innerTop[next], innerTop[i]];
+          wallFaces.push({ points: holeWall, fill: "#12211e", depth: holeWall.reduce((sum, point) => sum + point.depth, 0) / holeWall.length });
+        }
+
+        const outerPath = outerTop.map((point, index) => (index ? "L" : "M") + point.x + " " + point.y).join(" ") + " Z";
+        const innerPath = innerTop.slice().reverse().map((point, index) =>
+          (index ? "L" : "M") + point.x + " " + point.y).join(" ") + " Z";
+        const allPoints = outerTop.concat(innerTop);
+        topFaces.push({
+          path: outerPath + " " + innerPath,
+          depth: allPoints.reduce((sum, point) => sum + point.depth, 0) / allPoints.length
+        });
+      }
+
+      const scale = Math.min(720 / (bounds.maxX - bounds.minX), 440 / (bounds.maxY - bounds.minY));
+      const offsetX = 400 - (bounds.minX + bounds.maxX) * scale / 2;
+      const offsetY = 260 - (bounds.minY + bounds.maxY) * scale / 2;
+      const pointList = (points) => points.map((point) =>
+        (offsetX + point.x * scale).toFixed(2) + "," + (offsetY + point.y * scale).toFixed(2)).join(" ");
+      wallFaces.sort((a, b) => a.depth - b.depth);
+      topFaces.sort((a, b) => a.depth - b.depth);
+      const parts = wallFaces.map((face) =>
+        '<polygon points="' + pointList(face.points) + '" fill="' + face.fill + '" stroke="#153129" stroke-width="0.7"/>');
+      for (const face of topFaces) {
+        const path = face.path.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (match, x, y) =>
+          (offsetX + Number(x) * scale).toFixed(2) + " " + (offsetY + Number(y) * scale).toFixed(2));
+        parts.push('<path d="' + path + '" fill="#1d3932" fill-rule="evenodd" stroke="#61c9a0" stroke-width="1.2"/>');
+      }
+      svg.innerHTML = parts.join("");
+    }
+
+    function roundedCornerIntersection(angle, halfSize, radius, signX, signY, fallback) {
+      const centerX = signX * (halfSize - radius);
+      const centerY = signY * (halfSize - radius);
+      const projection = centerX * Math.cos(angle) + centerY * Math.sin(angle);
+      const discriminant = projection * projection -
+        (centerX * centerX + centerY * centerY - radius * radius);
+      if (discriminant < 0) return fallback;
+      const distance = projection + Math.sqrt(discriminant);
+      const x = distance * Math.cos(angle);
+      const y = distance * Math.sin(angle);
+      return signX * x >= halfSize - radius - 1e-8 &&
+        signY * y >= halfSize - radius - 1e-8 ? distance : fallback;
+    }
+
+    function addTriangle(triangles, a, b, c) {
+      triangles.push([a, b, c]);
+    }
+
+    function makeMesh(design) {
+      const triangles = [];
+      const present = new Set(design.cells.map((cell) => cell.q + "," + cell.r));
+      const directions = neighborDirections(design);
+      const top = design.depth;
+
+      for (const cell of design.cells) {
+        const outer = [];
+        const inner = [];
+        const angles = cellAngles(cell, segmentCount);
+        for (const angle of angles) {
+          const radial = outerRadius(design, cell, angle, present);
+          outer.push([cell.x + radial * Math.cos(angle), cell.y + radial * Math.sin(angle)]);
+          inner.push([cell.x + design.holeRadius * Math.cos(angle), cell.y + design.holeRadius * Math.sin(angle)]);
+        }
+
+        for (let i = 0; i < angles.length; i++) {
+          const next = (i + 1) % angles.length;
+          const outA = outer[i], outB = outer[next], inA = inner[i], inB = inner[next];
+
+          addTriangle(triangles, [outA[0], outA[1], top], [outB[0], outB[1], top], [inB[0], inB[1], top]);
+          addTriangle(triangles, [outA[0], outA[1], top], [inB[0], inB[1], top], [inA[0], inA[1], top]);
+          addTriangle(triangles, [outA[0], outA[1], 0], [inB[0], inB[1], 0], [outB[0], outB[1], 0]);
+          addTriangle(triangles, [outA[0], outA[1], 0], [inA[0], inA[1], 0], [inB[0], inB[1], 0]);
+
+          addTriangle(triangles, [inA[0], inA[1], 0], [inA[0], inA[1], top], [inB[0], inB[1], top]);
+          addTriangle(triangles, [inA[0], inA[1], 0], [inB[0], inB[1], top], [inB[0], inB[1], 0]);
+
+          const startAngle = angles[i];
+          const endAngle = angles[next] + (next === 0 ? 2 * Math.PI : 0);
+          const angle = (startAngle + endAngle) / 2;
+          if (hasOuterWall(design, cell, outA, outB, angle, present, directions)) {
+            addTriangle(triangles, [outA[0], outA[1], 0], [outB[0], outB[1], 0], [outB[0], outB[1], top]);
+            addTriangle(triangles, [outA[0], outA[1], 0], [outB[0], outB[1], top], [outA[0], outA[1], top]);
+          }
+        }
+      }
+      return triangles;
+    }
+
+    function fitTestDesign(design, count) {
+      const testDesign = { ...design, columns: count, rows: 1 };
+      testDesign.cells = cellsFor(testDesign);
+      if (testDesign.layout === "straight") {
+        testDesign.minX = -testDesign.apothem;
+        testDesign.maxX = (count - 1) * testDesign.pitch + testDesign.apothem;
+        testDesign.minY = -testDesign.apothem;
+        testDesign.maxY = testDesign.apothem;
+      } else {
+        testDesign.minX = Math.min(...testDesign.cells.map((cell) => cell.x)) - testDesign.radius;
+        testDesign.maxX = Math.max(...testDesign.cells.map((cell) => cell.x)) + testDesign.radius;
+        testDesign.minY = -testDesign.radius * Math.sin(Math.PI / 3);
+        testDesign.maxY = testDesign.radius * Math.sin(Math.PI / 3);
+      }
+      return testDesign;
+    }
+
+    function stlBlob(design) {
+      const triangles = makeMesh(design);
+      const buffer = new ArrayBuffer(84 + triangles.length * 50);
+      const view = new DataView(buffer);
+      const header = "21700 cell frame; dimensions in mm";
+      for (let i = 0; i < 80; i++) view.setUint8(i, i < header.length ? header.charCodeAt(i) : 0);
+      view.setUint32(80, triangles.length, true);
+      let offset = 84;
+
+      for (const triangle of triangles) {
+        const [a, b, c] = triangle;
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+        const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+        let nx = uy * vz - uz * vy;
+        let ny = uz * vx - ux * vz;
+        let nz = ux * vy - uy * vx;
+        const length = Math.hypot(nx, ny, nz) || 1;
+        nx /= length; ny /= length; nz /= length;
+        for (const value of [nx, ny, nz, ...a, ...b, ...c]) {
+          view.setFloat32(offset, value, true);
+          offset += 4;
+        }
+        view.setUint16(offset, 0, true);
+        offset += 2;
+      }
+      return new Blob([buffer], { type: "model/stl" });
+    }
+
+    function download(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    byId("downloadStl").addEventListener("click", () => {
+      if (!currentDesign) return;
+      download(stlBlob(currentDesign), "21700-cell-frame.stl");
+      byId("notice").textContent = "STL downloaded. Check the mesh and fit in your slicer before printing.";
+    });
+
+    byId("downloadSettings").addEventListener("click", () => {
+      if (!currentDesign) return;
+      const d = currentDesign;
+      const cellsPerRow = [];
+      for (const cell of d.cells) {
+        cellsPerRow[cell.r] = (cellsPerRow[cell.r] || 0) + 1;
+      }
+      const settings = {
+        units: "mm",
+        cells: {
+          widthDiameter: d.cellWidth,
+          heightLength: d.cellHeight,
+          columns: d.columns,
+          rows: d.rows,
+          arrangement: d.arrangement,
+          total: d.cells.length,
+          actualRows: cellsPerRow.length,
+          cellsPerRow
+        },
+        frame: {
+          layout: d.layout,
+          perimeter: d.layout === "honeycomb" ? d.perimeter : "straight grid",
+          outerOutline: d.layout === "honeycomb"
+            ? (d.perimeter === "filled" ? "straight filled rectangle" : "compact staggered cells")
+            : "rectangular cell grid",
+          depth: d.depth,
+          webThickness: d.wall,
+          radialClearance: d.clearance,
+          openingDiameter: d.cellWidth + 2 * d.clearance,
+          outerCornerRadius: d.cornerRadius,
+          cellToWallMargin: d.layout === "honeycomb" && d.perimeter === "filled" ? d.edgeMargin : null
+        },
+        print: { material: d.material, nozzleDiameter: d.nozzle, layerHeight: d.layer, estimatedLayers: Math.ceil(d.depth / d.layer) },
+        note: "Print recommendations only; verify fit, strength, and material suitability for the intended battery pack."
+      };
+      download(new Blob([JSON.stringify(settings, null, 2)], { type: "application/json" }), "21700-holder-print-settings.json");
+    });
+
+    byId("downloadFitTest").addEventListener("click", () => {
+      if (!currentDesign) return;
+      const count = Number(byId("testPieces").value);
+      const testDesign = fitTestDesign(currentDesign, count);
+      download(stlBlob(testDesign), "21700-cell-fit-test-" + count + "-opening" + (count === 1 ? "" : "s") + ".stl");
+      byId("notice").textContent = count + "-opening fit test downloaded. Check the cell fit before printing the full frame.";
+    });
+
+    for (const id of controls) {
+      byId(id).addEventListener("input", render);
+      byId(id).addEventListener("change", render);
+    }
+    byId("viewMode").addEventListener("change", render);
+    byId("controls").addEventListener("submit", (event) => event.preventDefault());
+    render();
+  </script>
+</body>
+</html>
