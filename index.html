@@ -89,12 +89,11 @@
     }
 
     button.secondary { border: 1px solid #40524f; background: #202c2b; color: #e3eeeb; }
-    #downloadFitTest { width: 100%; margin-top: 10px; }
     button:hover { filter: brightness(1.08); }
     button:focus-visible { outline: 2px solid #f1fff8; outline-offset: 2px; }
     .notice { min-height: 1.4em; margin: 11px 0 0; color: #ffcc88; font-size: 0.8rem; line-height: 1.4; }
 
-    .right { display: grid; grid-template-rows: minmax(340px, 1fr) auto; gap: 18px; min-width: 0; }
+    .right { display: grid; grid-template-rows: minmax(340px, 1fr); min-width: 0; }
     .preview-panel { display: flex; min-height: 340px; flex-direction: column; padding: 17px; }
     .panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
     .panel-heading h2 { margin-bottom: 12px; }
@@ -105,22 +104,15 @@
     svg { display: block; width: 100%; height: 100%; min-height: 260px; }
     .dimensions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; color: #b7c5c2; font-size: 0.8rem; }
     .dimensions strong { color: #edf4f2; font-weight: 650; }
-    .summary { padding: 18px 20px; }
-    .summary h2 { margin-bottom: 10px; }
-    .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .metric { padding: 11px; border-radius: 8px; background: #202b2a; }
-    .metric span { display: block; color: #9eafac; font-size: 0.74rem; }
-    .metric strong { display: block; margin-top: 4px; font-size: 0.95rem; }
     .footnote { margin: 13px 0 0; color: #96a7a4; font-size: 0.76rem; line-height: 1.5; }
 
     @media (max-width: 900px) {
       main { grid-template-columns: 1fr; }
-      .right { grid-template-rows: minmax(340px, 440px) auto; }
+      .right { grid-template-rows: minmax(340px, 440px); }
     }
 
     @media (max-width: 480px) {
       .controls { padding: 16px; }
-      .summary-grid { grid-template-columns: 1fr 1fr; }
       .panel-heading { align-items: flex-start; flex-direction: column; gap: 0; }
     }
   </style>
@@ -129,7 +121,7 @@
   <header>
     <p class="eyebrow">Battery pack tooling</p>
     <h1>21700 Cell Frame Generator</h1>
-    <p>Set your cell dimensions and print tolerances, preview a compact or rectangular staggered honeycomb or a straight-row holder in 2D or isometric 3D, then export a 3D-printable STL. Dimensions are in millimeters.</p>
+    <p>Set your cell dimensions and clearances, preview a staggered honeycomb or straight-row holder in 2D or isometric 3D, then export an STL. Dimensions are in millimeters.</p>
   </header>
 
   <main>
@@ -142,19 +134,13 @@
             <label class="full">Frame layout
               <select id="layout">
                 <option value="straight" selected>Straight rows / square</option>
-                <option value="honeycomb">Compact diagonal / honeycomb</option>
+                <option value="honeycomb">Staggered honeycomb</option>
               </select>
             </label>
             <label class="full">Honeycomb perimeter
               <select id="perimeter">
                 <option value="natural" selected>Natural staggered outline</option>
                 <option value="filled">Straight, filled rectangle sides</option>
-              </select>
-            </label>
-            <label class="full">Honeycomb packing
-              <select id="arrangement">
-                <option value="grid" selected>Follow entered columns and rows</option>
-                <option value="compact">Compact square-like pack</option>
               </select>
             </label>
             <label>Cell width / diameter (mm)
@@ -170,7 +156,7 @@
               <input id="rows" type="number" min="1" max="30" step="1" value="4">
             </label>
           </div>
-          <p class="hint" id="layoutHint">Cell height is for reference and fit checking; diagonal mode follows the entered columns and rows by default.</p>
+          <p class="hint" id="layoutHint">Cell height is for reference; the selected row and column counts define the frame layout.</p>
         </fieldset>
 
         <fieldset>
@@ -204,45 +190,11 @@
           <p class="hint">Web thickness is the material between neighboring cell openings. Clearance is added to the cell radius. Cell-to-wall margin sets the material from outer openings to the straight perimeter; corner rounding applies to exposed outer corners. The optional rounded lip curves inward at the bottom of each opening to support and retain cells.</p>
         </fieldset>
 
-        <fieldset>
-          <legend>3D print settings</legend>
-          <div class="fields">
-            <label>Nozzle diameter (mm)
-              <input id="nozzle" type="number" min="0.2" max="1.2" step="0.05" value="0.4">
-            </label>
-            <label>Layer height (mm)
-              <input id="layer" type="number" min="0.08" max="0.6" step="0.02" value="0.2">
-            </label>
-            <label class="full">Material
-              <select id="material">
-                <option> PETG</option>
-                <option>PLA</option>
-                <option>ABS / ASA</option>
-                <option>Nylon</option>
-              </select>
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Cell fit test</legend>
-          <div class="fields">
-            <label class="full">Number of openings
-              <select id="testPieces">
-                <option value="1">1 opening</option>
-                <option value="2">2 openings</option>
-                <option value="3">3 openings</option>
-              </select>
-            </label>
-          </div>
-          <p class="hint">Download a short test coupon using the current opening size, web thickness, layout, and frame depth.</p>
-          <button type="button" class="secondary full" id="downloadFitTest">Download fit test STL</button>
-        </fieldset>
-
         <div class="actions">
           <button type="button" id="downloadStl">Download STL</button>
-          <button type="button" class="secondary" id="downloadSettings">Print settings JSON</button>
+          <button type="button" class="secondary" id="downloadSettings">Design settings JSON</button>
         </div>
+        <p class="footnote">This is a single-depth cell holder, not a complete battery enclosure. It does not design electrical connections or certify battery-pack safety; validate fit and strength before use.</p>
         <p id="notice" class="notice" role="status" aria-live="polite"></p>
       </form>
     </section>
@@ -264,15 +216,6 @@
         </div>
         <div class="dimensions" id="dimensions"></div>
       </div>
-      <div class="panel summary">
-        <h2>Print estimate</h2>
-        <div class="summary-grid">
-          <div class="metric"><span>Approx. outer size</span><strong id="outerSize">-</strong></div>
-          <div class="metric"><span>Estimated layers</span><strong id="layerCount">-</strong></div>
-          <div class="metric"><span>Web / nozzle</span><strong id="wallRatio">-</strong></div>
-        </div>
-        <p class="footnote">This STL is a single-depth cell holder, not a complete battery enclosure. Confirm fit with a test print and use a battery-appropriate material and design; this tool does not design electrical connections or certify pack safety. Nozzle, layer height, and material are exported as slicer recommendations and do not alter STL geometry.</p>
-      </div>
     </section>
   </main>
 
@@ -285,7 +228,7 @@
       [-1, 0], [0, -1], [1, -1]
     ];
 
-    const controls = ["layout", "perimeter", "arrangement", "cellWidth", "cellHeight", "columns", "rows", "clearance", "wall", "cornerRadius", "edgeMargin", "bottomLip", "bottomLipRadius", "depth", "nozzle", "layer", "material"];
+    const controls = ["layout", "perimeter", "cellWidth", "cellHeight", "columns", "rows", "clearance", "wall", "cornerRadius", "edgeMargin", "bottomLip", "bottomLipRadius", "depth"];
     const byId = (id) => document.getElementById(id);
     const number = (id) => Number(byId(id).value);
     let currentDesign;
@@ -296,7 +239,6 @@
         cellHeight: number("cellHeight"),
         layout: byId("layout").value,
         perimeter: byId("perimeter").value,
-        arrangement: byId("arrangement").value,
         columns: number("columns"),
         rows: number("rows"),
         clearance: number("clearance"),
@@ -305,10 +247,7 @@
         edgeMargin: number("edgeMargin"),
         bottomLip: byId("bottomLip").value === "rounded",
         bottomLipRadius: number("bottomLipRadius"),
-        depth: number("depth"),
-        nozzle: number("nozzle"),
-        layer: number("layer"),
-        material: byId("material").value.trim()
+        depth: number("depth")
       };
 
       for (const id of controls) {
@@ -321,12 +260,6 @@
         }
       }
 
-      if (design.layer > design.nozzle * 0.8) {
-        throw new Error("Layer height should be no more than 80% of the nozzle diameter.");
-      }
-      if (design.wall < design.nozzle) {
-        throw new Error("Web thickness should be at least one nozzle diameter for reliable printing.");
-      }
       const apothem = design.cellWidth / 2 + design.clearance + design.wall / 2;
       if (design.cornerRadius > apothem * 0.4) {
         throw new Error("Corner radius must be no more than 40% of the frame apothem.");
@@ -358,84 +291,31 @@
         return cells;
       }
 
-      if (design.arrangement === "grid") {
-        for (let row = 0; row < design.rows; row++) {
-          const firstQ = Math.round(-((design.columns - 1) / 2 + row / 2));
-          for (let column = 0; column < design.columns; column++) {
-            const q = firstQ + column;
-            cells.push({
-              q,
-              r: row,
-              column,
-              row,
-              x: design.pitch * (q + row / 2),
-              y: design.pitch * Math.sqrt(3) / 2 * row
-            });
-          }
-        }
-        const minX = Math.min(...cells.map((cell) => cell.x));
-        const maxX = Math.max(...cells.map((cell) => cell.x));
-        const minY = Math.min(...cells.map((cell) => cell.y));
-        const maxY = Math.max(...cells.map((cell) => cell.y));
-        const centerX = (minX + maxX) / 2;
-        const centerY = (minY + maxY) / 2;
-        for (const cell of cells) {
-          cell.x -= centerX;
-          cell.y -= centerY;
-        }
-        return cells;
-      }
-
-      const count = design.columns * design.rows;
-      let bestCells = [];
-      let bestSquareSide = Infinity;
-      let bestAspectDifference = Infinity;
-      for (let rowCount = 1; rowCount <= count; rowCount++) {
-        const rowCounts = Array(rowCount).fill(Math.floor(count / rowCount));
-        const remainder = count % rowCount;
-        for (let i = 0; i < remainder; i++) {
-          rowCounts[Math.floor((i + 0.5) * rowCount / remainder)]++;
-        }
-
-        const candidate = [];
-        for (let row = 0; row < rowCount; row++) {
-          const rowLength = rowCounts[row];
-          const firstQ = Math.round(-((rowLength - 1) / 2 + row / 2));
-          for (let column = 0; column < rowLength; column++) {
-            const q = firstQ + column;
-            candidate.push({
-              q,
-              r: row,
-              column,
-              row,
-              x: design.pitch * (q + row / 2),
-              y: design.pitch * Math.sqrt(3) / 2 * row
-            });
-          }
-        }
-        const xValues = candidate.map((cell) => cell.x);
-        const yValues = candidate.map((cell) => cell.y);
-        const width = Math.max(...xValues) - Math.min(...xValues) + 2 * design.apothem;
-        const height = Math.max(...yValues) - Math.min(...yValues) + 2 * design.radius;
-        const squareSide = Math.max(width, height);
-        const aspectDifference = Math.abs(width - height);
-        if (squareSide < bestSquareSide - 1e-8 ||
-          (Math.abs(squareSide - bestSquareSide) <= 1e-8 && aspectDifference < bestAspectDifference)) {
-          bestCells = candidate;
-          bestSquareSide = squareSide;
-          bestAspectDifference = aspectDifference;
+      for (let row = 0; row < design.rows; row++) {
+        const firstQ = Math.round(-((design.columns - 1) / 2 + row / 2));
+        for (let column = 0; column < design.columns; column++) {
+          const q = firstQ + column;
+          cells.push({
+            q,
+            r: row,
+            column,
+            row,
+            x: design.pitch * (q + row / 2),
+            y: design.pitch * Math.sqrt(3) / 2 * row
+          });
         }
       }
-
-      const minX = Math.min(...bestCells.map((cell) => cell.x));
-      const maxX = Math.max(...bestCells.map((cell) => cell.x));
-      const minY = Math.min(...bestCells.map((cell) => cell.y));
-      const maxY = Math.max(...bestCells.map((cell) => cell.y));
+      const minX = Math.min(...cells.map((cell) => cell.x));
+      const maxX = Math.max(...cells.map((cell) => cell.x));
+      const minY = Math.min(...cells.map((cell) => cell.y));
+      const maxY = Math.max(...cells.map((cell) => cell.y));
       const centerX = (minX + maxX) / 2;
       const centerY = (minY + maxY) / 2;
-      for (const cell of bestCells) cell.x -= centerX;
-      for (const cell of bestCells) cell.y -= centerY;
-      return bestCells;
+      for (const cell of cells) {
+        cell.x -= centerX;
+        cell.y -= centerY;
+      }
+      return cells;
     }
 
     function prepareDesign() {
@@ -483,32 +363,22 @@
       try {
         const design = prepareDesign();
         currentDesign = design;
-        notice.textContent = design.wall / design.nozzle < 1.5 ||
-          (design.layout === "honeycomb" && design.perimeter === "filled" && design.edgeMargin / design.nozzle < 1.5)
-          ? "Warning: web thickness or cell-to-wall margin is under 1.5 nozzle widths; printing may be fragile."
-          : "";
+        notice.textContent = "";
         byId("preview-count").textContent = design.cells.length + " cells · " +
           (design.layout === "straight"
             ? "straight square grid"
-            : design.arrangement === "grid"
-              ? "staggered honeycomb · " + design.columns + " × " + design.rows +
-                (design.perimeter === "filled" ? " · filled rectangle" : "")
-              : "compact staggered honeycomb · " + new Set(design.cells.map((cell) => cell.r)).size + " rows" +
-                (design.perimeter === "filled" ? " · filled rectangle" : ""));
+            : "staggered honeycomb · " + design.columns + " × " + design.rows +
+              (design.perimeter === "filled" ? " · filled rectangle" : ""));
         byId("layoutHint").textContent = design.layout === "straight"
-          ? "Cell height is for reference and fit checking; straight mode preserves the selected row and column counts."
+          ? "Cell height is for reference; straight mode preserves the selected row and column counts."
           : design.perimeter === "filled"
-            ? design.arrangement === "grid"
-              ? "Diagonal mode preserves the entered Columns × Rows and fills the staggered grid to straight rectangular sides with the selected cell-to-wall margin."
-              : "Compact diagonal mode repacks the same total cell count, then fills its perimeter to straight rectangular sides with the selected cell-to-wall margin."
-            : design.arrangement === "grid"
-              ? "Diagonal mode preserves the entered Columns × Rows with a natural staggered cell outline."
-              : "Compact diagonal mode repacks Columns × Rows total cells into a square-like staggered layout.";
+            ? "Honeycomb mode preserves the entered Columns × Rows and fills the staggered grid to straight rectangular sides with the selected cell-to-wall margin."
+            : "Honeycomb mode preserves the entered Columns × Rows with a natural staggered cell outline.";
         byId("perimeter").disabled = design.layout !== "honeycomb";
-        byId("arrangement").disabled = design.layout !== "honeycomb";
         byId("edgeMargin").disabled = design.layout !== "honeycomb" || design.perimeter !== "filled";
         byId("dimensions").innerHTML =
           "<span><strong>Cell:</strong> " + design.cellWidth.toFixed(1) + " dia. x " + design.cellHeight.toFixed(1) + " mm long</span>" +
+          "<span><strong>Outer size:</strong> " + design.width.toFixed(1) + " x " + design.height.toFixed(1) + " mm</span>" +
           "<span><strong>Holder depth:</strong> " + design.depth.toFixed(1) + " mm</span>" +
           "<span><strong>Openings:</strong> " + (design.cellWidth + 2 * design.clearance).toFixed(2) + " mm</span>" +
           (design.layout === "honeycomb" && design.perimeter === "filled"
@@ -517,9 +387,6 @@
             (design.bottomLip
               ? "<span><strong>Bottom retaining lip:</strong> rounded " + design.bottomLipRadius.toFixed(1) + " mm</span>"
               : "");
-        byId("outerSize").textContent = design.width.toFixed(1) + " x " + design.height.toFixed(1) + " mm";
-        byId("layerCount").textContent = Math.ceil(design.depth / design.layer).toLocaleString();
-        byId("wallRatio").textContent = (design.wall / design.nozzle).toFixed(1) + "x";
         byId("bottomLipRadius").disabled = !design.bottomLip;
         drawPreview(design);
       } catch (error) {
@@ -527,9 +394,6 @@
         byId("preview-count").textContent = "Preview unavailable";
         byId("preview").innerHTML = "";
         byId("dimensions").innerHTML = "";
-        byId("outerSize").textContent = "-";
-        byId("layerCount").textContent = "-";
-        byId("wallRatio").textContent = "-";
         notice.textContent = error.message;
       }
     }
@@ -934,23 +798,6 @@
       return triangles;
     }
 
-    function fitTestDesign(design, count) {
-      const testDesign = { ...design, columns: count, rows: 1 };
-      testDesign.cells = cellsFor(testDesign);
-      if (testDesign.layout === "straight") {
-        testDesign.minX = -testDesign.apothem;
-        testDesign.maxX = (count - 1) * testDesign.pitch + testDesign.apothem;
-        testDesign.minY = -testDesign.apothem;
-        testDesign.maxY = testDesign.apothem;
-      } else {
-        testDesign.minX = Math.min(...testDesign.cells.map((cell) => cell.x)) - testDesign.radius;
-        testDesign.maxX = Math.max(...testDesign.cells.map((cell) => cell.x)) + testDesign.radius;
-        testDesign.minY = -testDesign.radius * Math.sin(Math.PI / 3);
-        testDesign.maxY = testDesign.radius * Math.sin(Math.PI / 3);
-      }
-      return testDesign;
-    }
-
     function stlBlob(design) {
       const triangles = makeMesh(design);
       const buffer = new ArrayBuffer(84 + triangles.length * 50);
@@ -991,7 +838,7 @@
     byId("downloadStl").addEventListener("click", () => {
       if (!currentDesign) return;
       download(stlBlob(currentDesign), "21700-cell-frame.stl");
-      byId("notice").textContent = "STL downloaded. Check the mesh and fit in your slicer before printing.";
+      byId("notice").textContent = "STL downloaded. Check the mesh and dimensions before use.";
     });
 
     byId("downloadSettings").addEventListener("click", () => {
@@ -1008,7 +855,6 @@
           heightLength: d.cellHeight,
           columns: d.columns,
           rows: d.rows,
-          arrangement: d.arrangement,
           total: d.cells.length,
           actualRows: cellsPerRow.length,
           cellsPerRow
@@ -1017,7 +863,7 @@
           layout: d.layout,
           perimeter: d.layout === "honeycomb" ? d.perimeter : "straight grid",
           outerOutline: d.layout === "honeycomb"
-            ? (d.perimeter === "filled" ? "straight filled rectangle" : "compact staggered cells")
+            ? (d.perimeter === "filled" ? "straight filled rectangle" : "natural staggered outline")
             : "rectangular cell grid",
           depth: d.depth,
           webThickness: d.wall,
@@ -1027,18 +873,9 @@
           cellToWallMargin: d.layout === "honeycomb" && d.perimeter === "filled" ? d.edgeMargin : null,
           bottomCellRetainingLip: d.bottomLip ? { type: "rounded", radius: d.bottomLipRadius } : null
         },
-        print: { material: d.material, nozzleDiameter: d.nozzle, layerHeight: d.layer, estimatedLayers: Math.ceil(d.depth / d.layer) },
-        note: "Print recommendations only; verify fit, strength, and material suitability for the intended battery pack."
+        note: "Dimensions are in millimeters. Validate fit and strength before use."
       };
-      download(new Blob([JSON.stringify(settings, null, 2)], { type: "application/json" }), "21700-holder-print-settings.json");
-    });
-
-    byId("downloadFitTest").addEventListener("click", () => {
-      if (!currentDesign) return;
-      const count = Number(byId("testPieces").value);
-      const testDesign = fitTestDesign(currentDesign, count);
-      download(stlBlob(testDesign), "21700-cell-fit-test-" + count + "-opening" + (count === 1 ? "" : "s") + ".stl");
-      byId("notice").textContent = count + "-opening fit test downloaded. Check the cell fit before printing the full frame.";
+      download(new Blob([JSON.stringify(settings, null, 2)], { type: "application/json" }), "21700-holder-design-settings.json");
     });
 
     for (const id of controls) {
