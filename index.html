@@ -721,12 +721,10 @@
           }
         }
 
-        const outerPath = outerTop.map((point, index) => (index ? "L" : "M") + point.x + " " + point.y).join(" ") + " Z";
-        const innerPath = innerTop.slice().reverse().map((point, index) =>
-          (index ? "L" : "M") + point.x + " " + point.y).join(" ") + " Z";
         const allPoints = outerTop.concat(innerTop);
         topFaces.push({
-          path: outerPath + " " + innerPath,
+          outer: outerTop,
+          inner: innerTop.slice().reverse(),
           depth: allPoints.reduce((sum, point) => sum + point.depth, 0) / allPoints.length
         });
       }
@@ -736,15 +734,16 @@
       const offsetY = 260 - (bounds.minY + bounds.maxY) * scale / 2;
       const pointList = (points) => points.map((point) =>
         (offsetX + point.x * scale).toFixed(2) + "," + (offsetY + point.y * scale).toFixed(2)).join(" ");
-      wallFaces.sort((a, b) => a.depth - b.depth);
-      topFaces.sort((a, b) => a.depth - b.depth);
-      const parts = wallFaces.map((face) =>
-        '<polygon points="' + pointList(face.points) + '" fill="' + face.fill + '" stroke="#153129" stroke-width="0.7"/>');
-      for (const face of topFaces) {
-        const path = face.path.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (match, x, y) =>
-          (offsetX + Number(x) * scale).toFixed(2) + " " + (offsetY + Number(y) * scale).toFixed(2));
-        parts.push('<path d="' + path + '" fill="#1d3932" fill-rule="evenodd" stroke="#61c9a0" stroke-width="1.2"/>');
-      }
+      const faces = wallFaces.concat(topFaces.map((face) => ({ ...face, type: "top" })));
+      faces.sort((a, b) => a.depth - b.depth);
+      const pathFor = (points) => points.map((point, index) =>
+        (index ? "L" : "M") +
+        (offsetX + point.x * scale).toFixed(2) + " " +
+        (offsetY + point.y * scale).toFixed(2)).join(" ") + " Z";
+      const parts = faces.map((face) => face.type === "top"
+        ? '<path d="' + pathFor(face.outer) + " " + pathFor(face.inner) +
+          '" fill="#1d3932" fill-rule="evenodd" stroke="#61c9a0" stroke-width="1.2"/>'
+        : '<polygon points="' + pointList(face.points) + '" fill="' + face.fill + '" stroke="#153129" stroke-width="0.7"/>');
       svg.innerHTML = parts.join("");
     }
 
