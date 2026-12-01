@@ -188,11 +188,20 @@
             <label>Cell-to-wall margin (mm)
               <input id="edgeMargin" type="number" min="0.2" max="20" step="0.1" value="1.6">
             </label>
+            <label>Bottom cell-retaining lip
+              <select id="bottomLip">
+                <option value="off" selected>Off</option>
+                <option value="rounded">Rounded edge</option>
+              </select>
+            </label>
+            <label>Rounded lip radius (mm)
+              <input id="bottomLipRadius" type="number" min="0.2" max="5" step="0.1" value="0.8">
+            </label>
             <label class="full">Frame depth (mm)
               <input id="depth" type="number" min="1" max="70" step="0.1" value="8">
             </label>
           </div>
-          <p class="hint">Web thickness is the material between neighboring cell openings. Clearance is added to the cell radius. Cell-to-wall margin sets the material from outer openings to the straight perimeter; corner rounding applies to exposed outer corners.</p>
+          <p class="hint">Web thickness is the material between neighboring cell openings. Clearance is added to the cell radius. Cell-to-wall margin sets the material from outer openings to the straight perimeter; corner rounding applies to exposed outer corners. The optional rounded lip curves inward at the bottom of each opening to support and retain cells.</p>
         </fieldset>
 
         <fieldset>
@@ -276,7 +285,7 @@
       [-1, 0], [0, -1], [1, -1]
     ];
 
-    const controls = ["layout", "perimeter", "arrangement", "cellWidth", "cellHeight", "columns", "rows", "clearance", "wall", "cornerRadius", "edgeMargin", "depth", "nozzle", "layer", "material"];
+    const controls = ["layout", "perimeter", "arrangement", "cellWidth", "cellHeight", "columns", "rows", "clearance", "wall", "cornerRadius", "edgeMargin", "bottomLip", "bottomLipRadius", "depth", "nozzle", "layer", "material"];
     const byId = (id) => document.getElementById(id);
     const number = (id) => Number(byId(id).value);
     let currentDesign;
@@ -294,6 +303,8 @@
         wall: number("wall"),
         cornerRadius: number("cornerRadius"),
         edgeMargin: number("edgeMargin"),
+        bottomLip: byId("bottomLip").value === "rounded",
+        bottomLipRadius: number("bottomLipRadius"),
         depth: number("depth"),
         nozzle: number("nozzle"),
         layer: number("layer"),
@@ -319,6 +330,12 @@
       const apothem = design.cellWidth / 2 + design.clearance + design.wall / 2;
       if (design.cornerRadius > apothem * 0.4) {
         throw new Error("Corner radius must be no more than 40% of the frame apothem.");
+      }
+      if (design.bottomLip && design.bottomLipRadius >= design.cellWidth / 2 + design.clearance) {
+        throw new Error("Rounded lip radius must be smaller than the cell opening radius.");
+      }
+      if (design.bottomLip && design.bottomLipRadius > design.depth) {
+        throw new Error("Rounded lip radius must not exceed the frame depth.");
       }
       return design;
     }
@@ -496,10 +513,14 @@
           "<span><strong>Openings:</strong> " + (design.cellWidth + 2 * design.clearance).toFixed(2) + " mm</span>" +
           (design.layout === "honeycomb" && design.perimeter === "filled"
             ? "<span><strong>Cell-to-wall margin:</strong> " + design.edgeMargin.toFixed(1) + " mm</span>"
-            : "");
+              : "") +
+            (design.bottomLip
+              ? "<span><strong>Bottom retaining lip:</strong> rounded " + design.bottomLipRadius.toFixed(1) + " mm</span>"
+              : "");
         byId("outerSize").textContent = design.width.toFixed(1) + " x " + design.height.toFixed(1) + " mm";
         byId("layerCount").textContent = Math.ceil(design.depth / design.layer).toLocaleString();
         byId("wallRatio").textContent = (design.wall / design.nozzle).toFixed(1) + "x";
+        byId("bottomLipRadius").disabled = !design.bottomLip;
         drawPreview(design);
       } catch (error) {
         currentDesign = null;
@@ -539,6 +560,11 @@
         parts.push('<polygon points="' + outline.join(" ") + '" fill="#1d3932" stroke="#61c9a0" stroke-width="1.6"/>');
         parts.push('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' +
           (design.holeRadius * scale).toFixed(2) + '" fill="#111818" stroke="#a9dbc9" stroke-width="1.2"/>');
+        if (design.bottomLip) {
+          parts.push('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' +
+            ((design.holeRadius - design.bottomLipRadius) * scale).toFixed(2) +
+            '" fill="none" stroke="#f0b879" stroke-width="1.4" stroke-dasharray="3 2"><title>Bottom retaining lip</title></circle>');
+        }
       }
       svg.innerHTML = parts.join("");
     }
@@ -677,6 +703,28 @@
       return Number.isFinite(nearest) ? nearest : 0;
     }
 
+    function innerProfile(design) {
+      if (!design.bottomLip) {
+        return [
+          { radius: design.holeRadius, z: 0 },
+          { radius: design.holeRadius, z: design.depth }
+        ];
+      }
+      const profile = [{ radius: design.holeRadius - design.bottomLipRadius, z: 0 }];
+      const steps = 8;
+      for (let step = 1; step <= steps; step++) {
+        const angle = step * Math.PI / (2 * steps);
+        profile.push({
+          radius: design.holeRadius - design.bottomLipRadius + design.bottomLipRadius * Math.sin(angle),
+          z: design.bottomLipRadius * (1 - Math.cos(angle))
+        });
+      }
+      if (design.depth > design.bottomLipRadius) {
+        profile.push({ radius: design.holeRadius, z: design.depth });
+      }
+      return profile;
+    }
+
     function isFrameBoundarySegment(design, a, b) {
       const x = (a[0] + b[0]) / 2;
       const y = (a[1] + b[1]) / 2;
@@ -716,6 +764,7 @@
       const wallFaces = [];
       const topFaces = [];
       const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+      const openingProfile = innerProfile(design);
 
       function project(x, y, z) {
         const across = x * cosYaw - y * sinYaw;
@@ -736,19 +785,19 @@
         const outerTop = [];
         const innerTop = [];
         const outerBottom = [];
-        const innerBottom = [];
         const angles = cellAngles(cell, segments);
         for (let i = 0; i < angles.length; i++) {
           const angle = angles[i];
           const radius = outerRadius(design, cell, angle, present);
           const x = cell.x + radius * Math.cos(angle);
           const y = cell.y + radius * Math.sin(angle);
-          const holeX = cell.x + design.holeRadius * Math.cos(angle);
-          const holeY = cell.y + design.holeRadius * Math.sin(angle);
           outerTop.push(project(x, y, design.depth));
           outerBottom.push(project(x, y, 0));
-          innerTop.push(project(holeX, holeY, design.depth));
-          innerBottom.push(project(holeX, holeY, 0));
+          innerTop.push(project(
+            cell.x + design.holeRadius * Math.cos(angle),
+            cell.y + design.holeRadius * Math.sin(angle),
+            design.depth
+          ));
         }
 
         for (let i = 0; i < angles.length; i++) {
@@ -770,8 +819,21 @@
             const points = [outerBottom[i], outerBottom[next], outerTop[next], outerTop[i]];
             wallFaces.push({ points, fill: "#24483f", depth: points.reduce((sum, point) => sum + point.depth, 0) / points.length });
           }
-          const holeWall = [innerBottom[i], innerBottom[next], innerTop[next], innerTop[i]];
-          wallFaces.push({ points: holeWall, fill: "#12211e", depth: holeWall.reduce((sum, point) => sum + point.depth, 0) / holeWall.length });
+          for (let profileIndex = 0; profileIndex < openingProfile.length - 1; profileIndex++) {
+            const lower = openingProfile[profileIndex];
+            const upper = openingProfile[profileIndex + 1];
+            const points = [
+              project(cell.x + lower.radius * Math.cos(startAngle), cell.y + lower.radius * Math.sin(startAngle), lower.z),
+              project(cell.x + upper.radius * Math.cos(startAngle), cell.y + upper.radius * Math.sin(startAngle), upper.z),
+              project(cell.x + upper.radius * Math.cos(endAngle), cell.y + upper.radius * Math.sin(endAngle), upper.z),
+              project(cell.x + lower.radius * Math.cos(endAngle), cell.y + lower.radius * Math.sin(endAngle), lower.z)
+            ];
+            wallFaces.push({
+              points,
+              fill: profileIndex < 8 && design.bottomLip ? "#18352e" : "#12211e",
+              depth: points.reduce((sum, point) => sum + point.depth, 0) / points.length
+            });
+          }
         }
 
         const outerPath = outerTop.map((point, index) => (index ? "L" : "M") + point.x + " " + point.y).join(" ") + " Z";
@@ -823,29 +885,42 @@
       const triangles = [];
       const present = new Set(design.cells.map((cell) => cell.q + "," + cell.r));
       const directions = neighborDirections(design);
+      const openingProfile = innerProfile(design);
       const top = design.depth;
 
       for (const cell of design.cells) {
         const outer = [];
-        const inner = [];
+        const innerTop = [];
+        const innerBottom = [];
         const angles = cellAngles(cell, segmentCount);
         for (const angle of angles) {
           const radial = outerRadius(design, cell, angle, present);
           outer.push([cell.x + radial * Math.cos(angle), cell.y + radial * Math.sin(angle)]);
-          inner.push([cell.x + design.holeRadius * Math.cos(angle), cell.y + design.holeRadius * Math.sin(angle)]);
+          innerTop.push([cell.x + design.holeRadius * Math.cos(angle), cell.y + design.holeRadius * Math.sin(angle)]);
+          const bottomRadius = openingProfile[0].radius;
+          innerBottom.push([cell.x + bottomRadius * Math.cos(angle), cell.y + bottomRadius * Math.sin(angle)]);
         }
 
         for (let i = 0; i < angles.length; i++) {
           const next = (i + 1) % angles.length;
-          const outA = outer[i], outB = outer[next], inA = inner[i], inB = inner[next];
+          const outA = outer[i], outB = outer[next], inTopA = innerTop[i], inTopB = innerTop[next];
+          const inBottomA = innerBottom[i], inBottomB = innerBottom[next];
 
-          addTriangle(triangles, [outA[0], outA[1], top], [outB[0], outB[1], top], [inB[0], inB[1], top]);
-          addTriangle(triangles, [outA[0], outA[1], top], [inB[0], inB[1], top], [inA[0], inA[1], top]);
-          addTriangle(triangles, [outA[0], outA[1], 0], [inB[0], inB[1], 0], [outB[0], outB[1], 0]);
-          addTriangle(triangles, [outA[0], outA[1], 0], [inA[0], inA[1], 0], [inB[0], inB[1], 0]);
+          addTriangle(triangles, [outA[0], outA[1], top], [outB[0], outB[1], top], [inTopB[0], inTopB[1], top]);
+          addTriangle(triangles, [outA[0], outA[1], top], [inTopB[0], inTopB[1], top], [inTopA[0], inTopA[1], top]);
+          addTriangle(triangles, [outA[0], outA[1], 0], [inBottomB[0], inBottomB[1], 0], [outB[0], outB[1], 0]);
+          addTriangle(triangles, [outA[0], outA[1], 0], [inBottomA[0], inBottomA[1], 0], [inBottomB[0], inBottomB[1], 0]);
 
-          addTriangle(triangles, [inA[0], inA[1], 0], [inA[0], inA[1], top], [inB[0], inB[1], top]);
-          addTriangle(triangles, [inA[0], inA[1], 0], [inB[0], inB[1], top], [inB[0], inB[1], 0]);
+          for (let profileIndex = 0; profileIndex < openingProfile.length - 1; profileIndex++) {
+            const lower = openingProfile[profileIndex];
+            const upper = openingProfile[profileIndex + 1];
+            const lowerA = [cell.x + lower.radius * Math.cos(angles[i]), cell.y + lower.radius * Math.sin(angles[i]), lower.z];
+            const upperA = [cell.x + upper.radius * Math.cos(angles[i]), cell.y + upper.radius * Math.sin(angles[i]), upper.z];
+            const upperB = [cell.x + upper.radius * Math.cos(angles[next]), cell.y + upper.radius * Math.sin(angles[next]), upper.z];
+            const lowerB = [cell.x + lower.radius * Math.cos(angles[next]), cell.y + lower.radius * Math.sin(angles[next]), lower.z];
+            addTriangle(triangles, lowerA, upperA, upperB);
+            addTriangle(triangles, lowerA, upperB, lowerB);
+          }
 
           const startAngle = angles[i];
           const endAngle = angles[next] + (next === 0 ? 2 * Math.PI : 0);
@@ -949,7 +1024,8 @@
           radialClearance: d.clearance,
           openingDiameter: d.cellWidth + 2 * d.clearance,
           outerCornerRadius: d.cornerRadius,
-          cellToWallMargin: d.layout === "honeycomb" && d.perimeter === "filled" ? d.edgeMargin : null
+          cellToWallMargin: d.layout === "honeycomb" && d.perimeter === "filled" ? d.edgeMargin : null,
+          bottomCellRetainingLip: d.bottomLip ? { type: "rounded", radius: d.bottomLipRadius } : null
         },
         print: { material: d.material, nozzleDiameter: d.nozzle, layerHeight: d.layer, estimatedLayers: Math.ceil(d.depth / d.layer) },
         note: "Print recommendations only; verify fit, strength, and material suitability for the intended battery pack."
