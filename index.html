@@ -18,7 +18,7 @@
     body { margin: 0; min-width: 320px; }
 
     header {
-      padding: 28px clamp(20px, 5vw, 72px) 24px;
+      padding: 18px clamp(20px, 5vw, 72px) 16px;
       border-bottom: 1px solid #293333;
       background: #151d1d;
     }
@@ -38,10 +38,10 @@
     main {
       display: grid;
       grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
-      gap: 22px;
+      gap: 16px;
       max-width: 1440px;
       margin: 0 auto;
-      padding: 24px clamp(16px, 3vw, 40px) 40px;
+      padding: 16px clamp(16px, 3vw, 40px) 28px;
     }
 
     .panel {
@@ -51,69 +51,77 @@
       box-shadow: 0 10px 34px #00000018;
     }
 
-    .controls { padding: 20px; }
-    h2 { margin: 0 0 17px; font-size: 1.05rem; }
-    fieldset { margin: 0 0 18px; padding: 0; border: 0; }
-    legend { margin-bottom: 11px; color: #78d6b3; font-size: 0.78rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
-    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    label { display: block; min-width: 0; color: #cad5d3; font-size: 0.82rem; }
+    .controls { padding: 13px; }
+    h2 { margin: 0 0 8px; font-size: 1.05rem; }
+    fieldset { margin: 0 0 11px; padding: 0; border: 0; }
+    legend { margin-bottom: 6px; color: #78d6b3; font-size: 0.72rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
+    .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    label { display: block; min-width: 0; color: #cad5d3; font-size: 0.72rem; line-height: 1.2; }
     input, select {
       display: block;
       width: 100%;
-      height: 40px;
-      margin-top: 6px;
-      padding: 0 10px;
+      height: 32px;
+      margin-top: 4px;
+      padding: 0 7px;
       border: 1px solid #394947;
       border-radius: 7px;
       background: #101717;
       color: #f2f7f6;
       font: inherit;
-      font-size: 0.92rem;
+      font-size: 0.82rem;
     }
 
     input:focus, select:focus { outline: 2px solid #52bd98; outline-offset: 1px; }
-    .hint { margin: 6px 0 0; color: #8fa19f; font-size: 0.74rem; line-height: 1.4; }
+    .hint { margin: 4px 0 0; color: #8fa19f; font-size: 0.68rem; line-height: 1.3; }
     .full { grid-column: 1 / -1; }
 
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     button {
-      min-height: 43px;
+      min-height: 36px;
       border: 0;
       border-radius: 8px;
       background: #54c39c;
       color: #0b211a;
       cursor: pointer;
       font: inherit;
-      font-size: 0.9rem;
+      font-size: 0.8rem;
       font-weight: 750;
     }
 
     button.secondary { border: 1px solid #40524f; background: #202c2b; color: #e3eeeb; }
     button:hover { filter: brightness(1.08); }
     button:focus-visible { outline: 2px solid #f1fff8; outline-offset: 2px; }
-    .notice { min-height: 1.4em; margin: 11px 0 0; color: #ffcc88; font-size: 0.8rem; line-height: 1.4; }
+    .notice { min-height: 1.2em; margin: 7px 0 0; color: #ffcc88; font-size: 0.72rem; line-height: 1.35; }
 
     .right { display: grid; grid-template-rows: minmax(340px, 1fr); min-width: 0; }
-    .preview-panel { display: flex; min-height: 340px; flex-direction: column; padding: 17px; }
+    .preview-panel { display: flex; min-height: 340px; flex-direction: column; padding: 13px; }
     .panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    .panel-heading h2 { margin-bottom: 12px; }
+    .panel-heading h2 { margin: 0; font-size: 0.95rem; }
     .panel-heading span { color: #9fb0ad; font-size: 0.78rem; }
     .panel-heading label { display: flex; align-items: center; gap: 8px; color: #9fb0ad; font-size: 0.78rem; }
     .panel-heading select { width: auto; min-width: 115px; height: 32px; margin: 0; font-size: 0.82rem; }
+    .preview-tools, .zoom-controls { display: flex; align-items: center; gap: 7px; }
+    .zoom-controls output { min-width: 42px; color: #b7c5c2; font-size: 0.72rem; text-align: center; }
+    button.zoom-control { min-width: 31px; min-height: 30px; padding: 0 8px; }
+    button.zoom-reset { min-height: 30px; padding: 0 9px; font-size: 0.72rem; }
     .canvas-wrap { display: grid; flex: 1; min-height: 260px; place-items: center; overflow: hidden; border: 1px solid #2a3736; border-radius: 8px; background-color: #111818; background-image: radial-gradient(#34423f 0.8px, transparent 0.8px); background-size: 18px 18px; }
     svg { display: block; width: 100%; height: 100%; min-height: 260px; }
     .dimensions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; color: #b7c5c2; font-size: 0.8rem; }
     .dimensions strong { color: #edf4f2; font-weight: 650; }
-    .footnote { margin: 13px 0 0; color: #96a7a4; font-size: 0.76rem; line-height: 1.5; }
+    .footnote { margin: 8px 0 0; color: #96a7a4; font-size: 0.68rem; line-height: 1.35; }
 
     @media (max-width: 900px) {
       main { grid-template-columns: 1fr; }
       .right { grid-template-rows: minmax(340px, 440px); }
+      .panel-heading { align-items: flex-start; }
     }
 
     @media (max-width: 480px) {
-      .controls { padding: 16px; }
-      .panel-heading { align-items: flex-start; flex-direction: column; gap: 0; }
+      .controls { padding: 11px; }
+      .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panel-heading { flex-wrap: wrap; gap: 8px; }
+      .preview-tools { width: 100%; justify-content: space-between; }
+      .zoom-controls { gap: 4px; }
     }
   </style>
 </head>
@@ -131,16 +139,16 @@
         <fieldset>
           <legend>Cells and layout</legend>
           <div class="fields">
-            <label class="full">Frame layout
+            <label>Frame layout
               <select id="layout">
-                <option value="straight" selected>Straight rows / square</option>
-                <option value="honeycomb">Staggered honeycomb</option>
+                <option value="straight" selected>Straight grid</option>
+                <option value="honeycomb">Honeycomb</option>
               </select>
             </label>
-            <label class="full">Honeycomb perimeter
+            <label>Honeycomb perimeter
               <select id="perimeter">
-                <option value="natural" selected>Natural staggered outline</option>
-                <option value="filled">Straight, filled rectangle sides</option>
+                <option value="natural" selected>Natural</option>
+                <option value="filled">Filled rectangle</option>
               </select>
             </label>
             <label>Cell width / diameter (mm)
@@ -204,12 +212,20 @@
         <div class="panel-heading">
           <h2>Frame preview</h2>
           <span id="preview-count"></span>
-          <label>View
-            <select id="viewMode" aria-label="Preview view">
-              <option value="top">Top / 2D</option>
-              <option value="3d">Isometric / 3D</option>
-            </select>
-          </label>
+          <div class="preview-tools">
+            <div class="zoom-controls" id="zoomControls" aria-label="2D preview zoom">
+              <button type="button" class="secondary zoom-control" id="zoomOut" aria-label="Zoom out">−</button>
+              <output id="zoomLevel" aria-live="polite">100%</output>
+              <button type="button" class="secondary zoom-control" id="zoomIn" aria-label="Zoom in">+</button>
+              <button type="button" class="secondary zoom-reset" id="resetZoom">Reset</button>
+            </div>
+            <label>View
+              <select id="viewMode" aria-label="Preview view">
+                <option value="top">Top / 2D</option>
+                <option value="3d">Isometric / 3D</option>
+              </select>
+            </label>
+          </div>
         </div>
         <div class="canvas-wrap">
           <svg id="preview" viewBox="0 0 800 520" role="img" aria-label="Cell holder preview in the selected 2D or 3D view"></svg>
@@ -229,6 +245,9 @@
     ];
 
     const controls = ["layout", "perimeter", "cellWidth", "cellHeight", "columns", "rows", "clearance", "wall", "cornerRadius", "edgeMargin", "bottomLip", "bottomLipRadius", "depth"];
+    const minPreviewZoom = 0.5;
+    const maxPreviewZoom = 4;
+    let previewZoom = 1;
     const byId = (id) => document.getElementById(id);
     const number = (id) => Number(byId(id).value);
     let currentDesign;
@@ -376,6 +395,8 @@
             : "Honeycomb mode preserves the entered Columns × Rows with a natural staggered cell outline.";
         byId("perimeter").disabled = design.layout !== "honeycomb";
         byId("edgeMargin").disabled = design.layout !== "honeycomb" || design.perimeter !== "filled";
+        byId("zoomControls").style.display = byId("viewMode").value === "top" ? "flex" : "none";
+        byId("zoomLevel").textContent = Math.round(previewZoom * 100) + "%";
         byId("dimensions").innerHTML =
           "<span><strong>Cell:</strong> " + design.cellWidth.toFixed(1) + " dia. x " + design.cellHeight.toFixed(1) + " mm long</span>" +
           "<span><strong>Outer size:</strong> " + design.width.toFixed(1) + " x " + design.height.toFixed(1) + " mm</span>" +
@@ -405,7 +426,7 @@
       }
       const svg = byId("preview");
       const margin = 44;
-      const scale = Math.min((800 - 2 * margin) / design.width, (520 - 2 * margin) / design.height);
+      const scale = Math.min((800 - 2 * margin) / design.width, (520 - 2 * margin) / design.height) * previewZoom;
       const offsetX = (800 - design.width * scale) / 2 - design.minX * scale;
       const offsetY = (520 - design.height * scale) / 2 + design.maxY * scale;
       const parts = [];
@@ -883,6 +904,21 @@
       byId(id).addEventListener("change", render);
     }
     byId("viewMode").addEventListener("change", render);
+    byId("zoomOut").addEventListener("click", () => {
+      previewZoom = Math.max(minPreviewZoom, previewZoom / 1.25);
+      byId("zoomLevel").textContent = Math.round(previewZoom * 100) + "%";
+      if (currentDesign && byId("viewMode").value === "top") drawPreview(currentDesign);
+    });
+    byId("zoomIn").addEventListener("click", () => {
+      previewZoom = Math.min(maxPreviewZoom, previewZoom * 1.25);
+      byId("zoomLevel").textContent = Math.round(previewZoom * 100) + "%";
+      if (currentDesign && byId("viewMode").value === "top") drawPreview(currentDesign);
+    });
+    byId("resetZoom").addEventListener("click", () => {
+      previewZoom = 1;
+      byId("zoomLevel").textContent = "100%";
+      if (currentDesign && byId("viewMode").value === "top") drawPreview(currentDesign);
+    });
     byId("controls").addEventListener("submit", (event) => event.preventDefault());
     render();
   </script>
